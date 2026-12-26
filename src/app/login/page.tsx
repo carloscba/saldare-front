@@ -1,3 +1,4 @@
+import Box from '@mui/material/Box';
 import { LoginForm } from '@/components/auth/login-form';
 
 export default async function LoginPage({
@@ -9,10 +10,19 @@ export default async function LoginPage({
   const error = typeof params.error === 'string' ? params.error : undefined;
 
   return (
-    <main className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
-      <div className="w-full max-w-sm">
+    <Box
+      component="main"
+      sx={{
+        minHeight: '100svh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        p: 3,
+      }}
+    >
+      <Box sx={{ width: '100%', maxWidth: 420 }}>
         <LoginForm errorMessage={error} />
-      </div>
-    </main>
+      </Box>
+    </Box>
   );
 }

@@ -1,14 +1,13 @@
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Root explícito para Turbopack: sin él, autodetecta el directorio padre
+  // (que contiene un package-lock.json ajeno a este repo) y emite un warning
+  // en cada build.
   turbopack: {
-    rules: {
-      '*.css': {
-        loaders: ['@tailwindcss/turbopack'],
-        as: '*.css',
-      },
-    },
+    root: dirname(fileURLToPath(import.meta.url)),
   },
 };
 

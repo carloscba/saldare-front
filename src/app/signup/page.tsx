@@ -1,11 +1,21 @@
+import Box from '@mui/material/Box';
 import { SignUpForm } from '@/components/auth/signup-form';
 
 export default function SignUpPage() {
   return (
-    <main className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
-      <div className="w-full max-w-sm">
+    <Box
+      component="main"
+      sx={{
+        minHeight: '100svh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        p: 3,
+      }}
+    >
+      <Box sx={{ width: '100%', maxWidth: 420 }}>
         <SignUpForm />
-      </div>
-    </main>
+      </Box>
+    </Box>
   );
 }

@@ -1,22 +1,40 @@
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Typography from '@mui/material/Typography';
 
 export default function HomePage() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-6 p-8">
-      <h1 className="text-3xl font-semibold tracking-tight">Saldare</h1>
-      <p className="max-w-md text-center text-muted-foreground">
+    <Box
+      component="main"
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 3,
+        p: 4,
+        minHeight: '100svh',
+      }}
+    >
+      <Typography variant="h3" component="h1" sx={{ fontWeight: 600 }}>
+        Saldare
+      </Typography>
+      <Typography
+        color="text.secondary"
+        sx={{ maxWidth: 480, textAlign: 'center' }}
+      >
         Plataforma de gestión de extractos bancarios. Iniciá sesión o creá una
         cuenta para continuar.
-      </p>
-      <div className="flex gap-4">
-        <Link href="/login">
-          <Button>Iniciar sesión</Button>
+      </Typography>
+      <Box sx={{ display: 'flex', gap: 2 }}>
+        <Link href="/login" style={{ textDecoration: 'none' }}>
+          <Button variant="contained">Iniciar sesión</Button>
         </Link>
-        <Link href="/signup">
-          <Button variant="outline">Registrarse</Button>
+        <Link href="/signup" style={{ textDecoration: 'none' }}>
+          <Button variant="outlined">Registrarse</Button>
         </Link>
-      </div>
-    </main>
+      </Box>
+    </Box>
   );
 }

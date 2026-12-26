@@ -1,7 +1,8 @@
 # Saldare Front
 
 Aplicación web de Saldare (Next.js) para la gestión de extractos bancarios. Se
-integra con Supabase para autenticación, base de datos y Storage.
+integra con Supabase para autenticación, base de datos y Storage. La interfaz
+usa Material UI con un theme Material Design 3 propio.
 
 ## Requisitos
 
@@ -51,17 +52,24 @@ funciona sin credenciales.
 ```text
 src/
 ├── app/                    # App Router (páginas, route handlers, actions)
+│   ├── (shell)/            # Route group de rutas autenticadas (layout con shell)
+│   │   ├── dashboard/      # Landing post-login
+│   │   ├── documentos/     # Sección: carga y seguimiento de documentos
+│   │   ├── movimientos/    # Sección: consulta de movimientos
+│   │   ├── exportaciones/  # Sección: descarga de CSV
+│   │   └── configuracion/  # Sección: preferencias
 │   ├── actions/auth.ts     # Server Actions: signIn, signUp, signOut
 │   ├── auth/confirm/       # GET: verificación de OTP por email
 │   ├── auth/callback/      # GET: intercambio de código PKCE por sesión
-│   ├── dashboard/          # Página protegida de verificación de sesión
-│   ├── login/              # Inicio de sesión
-│   └── signup/             # Registro
+│   ├── login/              # Inicio de sesión (pública)
+│   └── signup/             # Registro (pública)
 ├── components/
-│   ├── auth/               # Formularios de autenticación
-│   └── ui/                 # Componentes shadcn/ui
+│   ├── auth/               # Formularios de autenticación (MUI)
+│   ├── shell/              # AppShell, UserMenu y placeholders de sección
+│   └── theme/              # ThemeRegistry (ThemeProvider de MUI + CssBaseline)
 ├── lib/
 │   ├── auth/redirect.ts    # Redirecciones internas seguras (anti open-redirect)
+│   ├── theme/              # Sistema de tema (ver sección Interfaz)
 │   └── supabase/
 │       ├── env.ts          # Validación de variables de entorno
 │       ├── client.ts       # Cliente de navegador (createBrowserClient)
@@ -75,6 +83,23 @@ supabase/
 ├── config.jsonc            # Configuración del CLI local
 └── migrations/             # Migraciones SQL versionadas
 ```
+
+## Interfaz (Material UI)
+
+La UI usa **MUI** con Emotion (`@mui/material-nextjs` para el App Router). El
+theme se genera con Material Design 3 desde un color semilla:
+
+- `src/lib/theme/config.ts`: única fuente de la paleta, el layout (alto del
+  AppBar, ancho del drawer, breakpoint mobile) y las secciones de navegación
+  (`SECTIONS`). Cambiar `SEED_COLOR` regenera toda la paleta tonal en modo
+  claro y oscuro (vía `@material/material-color-utilities`).
+- `src/lib/theme/color-scheme.ts`: modo claro/oscuro/sistema persistido en la
+  cookie `saldare-color-scheme`. El layout raíz aplica la clase en `<html>` en
+  servidor (sin FOUC) y `ThemeProvider` usa un `storageManager` de cookies
+  propio.
+- `src/components/shell/app-shell.tsx`: shell autenticado (AppBar y navegación
+  lateral responsive); el route group `(shell)` agrupa las rutas que lo usan y
+  su layout garantiza la sesión.
 
 ## Supabase
 
