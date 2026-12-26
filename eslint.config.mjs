@@ -5,14 +5,23 @@ import nextTs from 'eslint-config-next/typescript';
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Override default ignores of eslint-config-next.
+  // Reemplaza los ignores por defecto de eslint-config-next.
   globalIgnores([
-    // Default ignores of eslint-config-next:
+    // Ignores por defecto de eslint-config-next:
     '.next/**',
     'out/**',
     'build/**',
     'next-env.d.ts',
   ]),
+  {
+    rules: {
+      // Los mocks de tests nombran parámetros no usados con prefijo `_`.
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
+    },
+  },
 ]);
 
 export default eslintConfig;
