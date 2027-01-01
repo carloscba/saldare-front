@@ -6,6 +6,12 @@ export const STORAGE_BUCKETS = {
   documents: 'documents',
 } as const;
 
+/**
+ * Buckets propios de la aplicación (ver `STORAGE_BUCKETS`). Las operaciones
+ * de Storage aceptan cualquier nombre de bucket (`string`): además del
+ * `documents`, leen el bucket de exportación CSV configurado por entorno
+ * (`CSV_EXPORT_BUCKET`, ver `src/lib/csv/config.ts`).
+ */
 export type StorageBucket =
   (typeof STORAGE_BUCKETS)[keyof typeof STORAGE_BUCKETS];
 
@@ -56,7 +62,7 @@ export async function uploadObject(
     file,
     options,
   }: {
-    bucket: StorageBucket;
+    bucket: string;
     path: string;
     file: File | Blob;
     options?: {
@@ -77,7 +83,7 @@ export async function uploadObject(
 
 export async function downloadObject(
   client: SupabaseClientDB,
-  { bucket, path }: { bucket: StorageBucket; path: string },
+  { bucket, path }: { bucket: string; path: string },
 ): Promise<Blob> {
   const { data, error } = await client.storage.from(bucket).download(path);
   if (error) {
@@ -92,7 +98,7 @@ export async function createSignedUrl(
     bucket,
     path,
     expiresIn = 3600,
-  }: { bucket: StorageBucket; path: string; expiresIn?: number },
+  }: { bucket: string; path: string; expiresIn?: number },
 ): Promise<string> {
   const { data, error } = await client.storage
     .from(bucket)
@@ -105,7 +111,7 @@ export async function createSignedUrl(
 
 export function getPublicUrl(
   client: SupabaseClientDB,
-  { bucket, path }: { bucket: StorageBucket; path: string },
+  { bucket, path }: { bucket: string; path: string },
 ): string {
   const { data } = client.storage.from(bucket).getPublicUrl(path);
   return data.publicUrl;
@@ -113,7 +119,7 @@ export function getPublicUrl(
 
 export async function removeObjects(
   client: SupabaseClientDB,
-  { bucket, paths }: { bucket: StorageBucket; paths: string[] },
+  { bucket, paths }: { bucket: string; paths: string[] },
 ): Promise<void> {
   const { error } = await client.storage.from(bucket).remove(paths);
   if (error) {

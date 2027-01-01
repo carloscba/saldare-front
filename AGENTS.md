@@ -104,15 +104,24 @@ convenciones de nombres de la arquitectura:
   en `saldare-mastra` o en administración fuera de esta app.
 - Los archivos de Storage usan la ruta `<company_id>/<document_id>/<archivo>`
   construida con `buildDocumentPath` en `src/lib/supabase/storage.ts`; el
-  bucket es `documents` (privado).
-- Cambios de esquema: crear migraciones con `npx supabase migration new
-<nombre>` dentro de `supabase/migrations/`; no editar migraciones ya
-  aplicadas. Tras cambiar el esquema, regenerar tipos con `npm run db:types`
-  (requiere stack local o remoto) y mantener `src/lib/supabase/database.types.ts`
-  coherente.
-- RLS: las cinco tablas de negocio son multi-tenant por organización. No
-  agregar políticas que filtren solo por `authenticated`; el acceso se resuelve
-  con las funciones `is_organization_member`/`is_company_member`.
+  bucket es `documents` (privado). Los CSV de exportación que produce
+  `saldare-mastra` viven en su propio bucket (`CSV_EXPORT_BUCKET`, default
+  `statement-exports`, hoy `stemdev`) con path plano `<documentId>.csv`; el
+  front solo los lee (la política de lectura vive en `saldare-supabase`).
+- **La infraestructura de Supabase no es de este repo**: la fuente de verdad
+  única de migraciones, RLS, buckets y configuración de la CLI es el
+  repositorio `saldare-supabase` (proyecto remoto `saldare`, ref
+  `yoioewhruvtomnsabbuu`). No crear ni editar migraciones aquí: todo cambio
+  de esquema, política o bucket se hace en `saldare-supabase` siguiendo sus
+  convenciones (migraciones idempotentes, nunca editar las ya aplicadas).
+- Tras aplicar un cambio de esquema desde `saldare-supabase`, regenerar los
+  tipos de este repo con `npm run db:types` (genera contra el proyecto
+  remoto; requiere `SUPABASE_ACCESS_TOKEN` exportado) y mantener
+  `src/lib/supabase/database.types.ts` coherente.
+- RLS (referencial — las políticas se gestionan en `saldare-supabase`): las
+  cinco tablas de negocio son multi-tenant por organización y el acceso se
+  resuelve con las funciones `is_organization_member`/`is_company_member`;
+  ninguna política debe filtrar solo por `authenticated`.
 
 ## Autenticación
 

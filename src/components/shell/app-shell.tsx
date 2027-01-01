@@ -15,46 +15,140 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
+import ExpandLessIcon from '@mui/icons-material/ExpandLess';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import MenuIcon from '@mui/icons-material/Menu';
-import { LAYOUT_CONFIG, SECTIONS } from '@/lib/theme/config';
+import { LAYOUT_CONFIG, SECTIONS, type ShellSection } from '@/lib/theme/config';
+import type { CompanyNavItem } from '@/lib/supabase/queries';
 import { UserMenu } from './user-menu';
+
+/** Sección de navegación de las companies (ítem hijo dinámico). */
+interface NavCompany {
+  id: string;
+  label: string;
+  href: string;
+}
+
+/** La ruta actual pertenece a la sección si coincide o está dentro de ella. */
+function isRouteActive(pathname: string, href: string): boolean {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** Id de la sección cuyos hijos son las companies del usuario. */
+const EMPRESAS_SECTION_ID = 'empresas';
 
 /**
  * Secciones de navegación renderizadas desde `SECTIONS` (config central).
  * La sección activa se resalta según la ruta actual (`aria-current="page"`).
+ * La sección `empresas` se expande con las companies del usuario (datos de la
+ * sesión, inyectados por el layout desde el servidor): un ítem por company
+ * hacia `/empresas/[companyId]`.
  */
-function NavSections({ onNavigate }: { onNavigate?: () => void }) {
+function NavSections({
+  companies,
+  empresasExpanded,
+  onToggleEmpresas,
+  onEmpresasExpand,
+  onNavigate,
+}: {
+  companies: CompanyNavItem[];
+  empresasExpanded: boolean;
+  onToggleEmpresas: () => void;
+  onEmpresasExpand: () => void;
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
+
+  const navCompanies: NavCompany[] = companies.map((company) => ({
+    id: company.id,
+    label: company.name,
+    href: `/empresas/${company.id}`,
+  }));
+
+  const renderCompany = (company: NavCompany) => {
+    const isActive = isRouteActive(pathname, company.href);
+    return (
+      <ListItem key={company.id} disablePadding sx={{ display: 'block' }}>
+        <ListItemButton
+          component={Link}
+          href={company.href}
+          selected={isActive}
+          aria-current={isActive ? 'page' : undefined}
+          onClick={onNavigate}
+          sx={{ minHeight: 40, mb: 0.5, pl: 4 }}
+        >
+          <ListItemText
+            primary={company.label}
+            slotProps={{ primary: { noWrap: true, title: company.label } }}
+          />
+        </ListItemButton>
+      </ListItem>
+    );
+  };
 
   return (
     <List sx={{ flexGrow: 1, px: 1 }}>
-      {SECTIONS.map((section) => {
+      {SECTIONS.map((section: ShellSection) => {
         const Icon = section.icon;
-        const isActive =
-          pathname === section.href || pathname.startsWith(`${section.href}/`);
+        const isActive = isRouteActive(pathname, section.href);
+        const isEmpresas = section.id === EMPRESAS_SECTION_ID;
+        const showChildren = isEmpresas && empresasExpanded;
+
         return (
-          <ListItem key={section.id} disablePadding sx={{ display: 'block' }}>
-            <ListItemButton
-              component={Link}
-              href={section.href}
-              selected={isActive}
-              aria-current={isActive ? 'page' : undefined}
-              onClick={onNavigate}
-              sx={{ minHeight: 48, mb: 0.5 }}
+          <React.Fragment key={section.id}>
+            <ListItem
+              disablePadding
+              sx={{ display: 'block', position: 'relative' }}
             >
-              <ListItemIcon
-                sx={{
-                  minWidth: 0,
-                  mr: 2,
-                  justifyContent: 'center',
-                  color: 'inherit',
+              <ListItemButton
+                component={Link}
+                href={section.href}
+                selected={isActive}
+                aria-current={isActive ? 'page' : undefined}
+                onClick={() => {
+                  if (isEmpresas) onEmpresasExpand();
+                  onNavigate?.();
                 }}
+                sx={{ minHeight: 48, mb: 0.5, pr: isEmpresas ? 6 : 2 }}
               >
-                <Icon />
-              </ListItemIcon>
-              <ListItemText primary={section.label} />
-            </ListItemButton>
-          </ListItem>
+                <ListItemIcon
+                  sx={{
+                    minWidth: 0,
+                    mr: 2,
+                    justifyContent: 'center',
+                    color: 'inherit',
+                  }}
+                >
+                  <Icon />
+                </ListItemIcon>
+                <ListItemText primary={section.label} />
+              </ListItemButton>
+              {isEmpresas && (
+                <IconButton
+                  size="small"
+                  aria-label={
+                    empresasExpanded ? 'Plegar empresas' : 'Expandir empresas'
+                  }
+                  aria-expanded={empresasExpanded}
+                  onClick={onToggleEmpresas}
+                  sx={{
+                    position: 'absolute',
+                    right: 4,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    zIndex: 1,
+                  }}
+                >
+                  {empresasExpanded ? (
+                    <ExpandLessIcon fontSize="small" />
+                  ) : (
+                    <ExpandMoreIcon fontSize="small" />
+                  )}
+                </IconButton>
+              )}
+            </ListItem>
+            {showChildren && navCompanies.map(renderCompany)}
+          </React.Fragment>
         );
       })}
     </List>
@@ -68,16 +162,30 @@ function NavSections({ onNavigate }: { onNavigate?: () => void }) {
  *   y el menú de usuario en el extremo derecho.
  * - Navegación lateral responsive: `Drawer` permanente en tablet/desktop y
  *   `Drawer` temporal opened por hamburguesa en mobile (patrón oficial MUI).
+ * - La sección `Empresas` expande las companies de la sesión (prop
+ *   `companies`, obtenida en el servidor por el layout): abierta cuando la
+ *   ruta actual está dentro de `/empresas`, conmutable por el usuario.
  */
 export function AppShell({
   userEmail,
+  companies,
   children,
 }: {
   userEmail?: string;
+  companies: CompanyNavItem[];
   children: React.ReactNode;
 }) {
   const [mobileNavOpen, setMobileNavOpen] = React.useState(false);
   const { appBarHeight, drawerWidth } = LAYOUT_CONFIG;
+  const pathname = usePathname();
+
+  // Expansión de `Empresas`: sin interacción del usuario sigue la ruta
+  // (abierta dentro de `/empresas`); el chevron fija la preferencia.
+  const [empresasOverride, setEmpresasOverride] = React.useState<
+    boolean | null
+  >(null);
+  const empresasExpanded =
+    empresasOverride ?? isRouteActive(pathname, '/empresas');
 
   const drawerSx = {
     '& .MuiDrawer-paper': {
@@ -85,6 +193,13 @@ export function AppShell({
       width: drawerWidth,
     },
   } as const;
+
+  const navSectionsProps = {
+    companies,
+    empresasExpanded,
+    onToggleEmpresas: () => setEmpresasOverride(!empresasExpanded),
+    onEmpresasExpand: () => setEmpresasOverride(true),
+  };
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh' }}>
@@ -116,8 +231,8 @@ export function AppShell({
               sx={{
                 width: 28,
                 height: 28,
-                borderRadius: '8px',
                 bgcolor: 'primary.main',
+                borderRadius: '8px',
               }}
             />
             <Typography variant="h6" component="div" sx={{ fontWeight: 700 }}>
@@ -148,7 +263,10 @@ export function AppShell({
         >
           <Toolbar />
           <Divider />
-          <NavSections onNavigate={() => setMobileNavOpen(false)} />
+          <NavSections
+            {...navSectionsProps}
+            onNavigate={() => setMobileNavOpen(false)}
+          />
         </Drawer>
 
         {/* Tablet/desktop: rail permanente. */}
@@ -162,7 +280,7 @@ export function AppShell({
         >
           <Toolbar />
           <Divider />
-          <NavSections />
+          <NavSections {...navSectionsProps} />
         </Drawer>
       </Box>
 

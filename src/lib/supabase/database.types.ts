@@ -1,9 +1,10 @@
 // Tipos de la base de datos de Saldare (esquema `public`).
 //
-// ARCHIVO ESCRITO A MANO, equivalente a la migración inicial en
-// `supabase/migrations/`. Regenerar con `npm run db:types` cuando exista el
-// stack local de Supabase (requiere Docker) o un proyecto remoto enlazado;
-// la estructura debe seguir siendo compatible con lo generado por el CLI.
+// ARCHIVO ESCRITO A MANO, equivalente al esquema dueño del repositorio
+// `saldare-supabase` (fuente de verdad única; proyecto remoto `saldare`, ref
+// `yoioewhruvtomnsabbuu`). Regenerar contra el remoto con `npm run db:types`
+// (requiere `SUPABASE_ACCESS_TOKEN` exportado); la estructura debe seguir
+// siendo compatible con lo generado por el CLI.
 
 export type Database = {
   public: {
