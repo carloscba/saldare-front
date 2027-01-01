@@ -40,17 +40,17 @@
  *
  * ## Cómo agregar o renombrar secciones de navegación
  *
- * Editá `SECTIONS`: cada entrada define id, etiqueta, ruta e icono. El rail
- * (desktop/tablet) y el Drawer (mobile) se renderizan a partir de este array;
- * agregar una sección es agregar una entrada.
+ * Editá `SECTIONS`: cada entrada define id, etiqueta, ruta e icono, y opcionalmente
+ * `children` (ítems hijo de un solo nivel, p. ej. las companies del usuario bajo
+ * `Empresas`, inyectadas en render desde el servidor). El rail (desktop/tablet) y
+ * el Drawer (mobile) se renderizan a partir de este array; agregar una sección es
+ * agregar una entrada.
  */
 import { createTheme } from '@mui/material/styles';
 // Augmenta el tipo `Theme` con las propiedades de CSS variables
 // (colorSchemes, vars, etc.) generadas por createTheme.
 import '@mui/material/themeCssVarsAugmentation';
-import DescriptionIcon from '@mui/icons-material/Description';
-import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
-import TableChartIcon from '@mui/icons-material/TableChart';
+import BusinessIcon from '@mui/icons-material/Business';
 import SettingsIcon from '@mui/icons-material/Settings';
 import {
   argbFromHex,
@@ -79,28 +79,23 @@ export interface ShellSection {
   id: string;
   label: string;
   href: string;
-  icon: typeof DescriptionIcon;
+  icon: typeof BusinessIcon;
+  /**
+   * Ítems hijo (un solo nivel) que la sección puede expandir en la
+   * navegación. Se usan para datos dinámicos por sesión: la sección
+   * `empresas` recibe las companies del usuario en render (ver `AppShell`);
+   * por eso `SECTIONS` no las hornea.
+   */
+  children?: ShellSection[];
 }
 
 /** Secciones de la barra vertical izquierda (y del Drawer en mobile). */
 export const SECTIONS: ShellSection[] = [
   {
-    id: 'documentos',
-    label: 'Documentos',
-    href: '/documentos',
-    icon: DescriptionIcon,
-  },
-  {
-    id: 'movimientos',
-    label: 'Movimientos',
-    href: '/movimientos',
-    icon: ReceiptLongIcon,
-  },
-  {
-    id: 'exportaciones',
-    label: 'Exportaciones',
-    href: '/exportaciones',
-    icon: TableChartIcon,
+    id: 'empresas',
+    label: 'Empresas',
+    href: '/empresas',
+    icon: BusinessIcon,
   },
   {
     id: 'configuracion',

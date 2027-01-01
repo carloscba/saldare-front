@@ -63,17 +63,20 @@ describe('theme de Saldare (MD3)', () => {
     expect(LAYOUT_CONFIG.mobileBreakpoint).toBe(600);
   });
 
-  it('expone las cuatro secciones del sistema con ruta e icono', () => {
-    expect(SECTIONS.map((s) => s.id)).toEqual([
-      'documentos',
-      'movimientos',
-      'exportaciones',
-      'configuracion',
-    ]);
+  it('expone las secciones del sistema con ruta e icono', () => {
+    expect(SECTIONS.map((s) => s.id)).toEqual(['empresas', 'configuracion']);
     for (const section of SECTIONS) {
       expect(section.href).toMatch(/^\/[a-z]+$/);
       expect(section.label).toBeTruthy();
       expect(section.icon).toBeTruthy();
     }
+  });
+
+  it('no hornea las companies en SECTIONS: las inyecta el shell en render', () => {
+    // Los hijos de `empresas` son datos por sesión (companies del usuario):
+    // la configuración estática no puede definirlos.
+    const empresas = SECTIONS.find((s) => s.id === 'empresas');
+    expect(empresas).toBeDefined();
+    expect(empresas?.children).toBeUndefined();
   });
 });

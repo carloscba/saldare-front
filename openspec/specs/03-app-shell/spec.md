@@ -28,7 +28,9 @@ El sistema SHALL renderizar la navegación lateral a partir de `SECTIONS` (id,
 etiqueta, href e ícono): rail permanente en tablet/desktop (viewport ≥
 `LAYOUT_CONFIG.mobileBreakpoint`) y hamburguesa más Drawer modal en mobile. La
 sección que coincide con la ruta actual SHALL resaltarse con
-`aria-current="page"`; navegar desde el Drawer mobile SHALL cerrarlo.
+`aria-current="page"`; navegar desde el Drawer mobile SHALL cerrarlo. La
+entrada `Empresas` SHALL poder expandirse con las companies del usuario,
+obtenidas en el servidor para su sesión actual.
 
 #### Scenario: Rail permanente en desktop
 
@@ -44,6 +46,16 @@ sección que coincide con la ruta actual SHALL resaltarse con
 
 - **WHEN** la ruta actual coincide con una sección (o está dentro de su ruta)
 - **THEN** esa sección se resalta con `aria-current="page"`
+
+#### Scenario: Companies del usuario en la navegación
+
+- **WHEN** el shell se renderiza para un usuario autenticado
+- **THEN** la entrada `Empresas` muestra como ítems hijo las companies del usuario, cada una navegando a la ruta de su company, sin mostrar la organización a la que pertenecen
+
+#### Scenario: Company activa
+
+- **WHEN** la ruta actual está dentro de la ruta de una company del usuario (sus documentos o el detalle de un documento)
+- **THEN** el ítem de esa company se resalta con `aria-current="page"` y la entrada `Empresas` permanece expandida
 
 ### Requirement: Menú de usuario
 
@@ -72,15 +84,13 @@ usuario de la sesión y un botón "Cerrar sesión".
 - **WHEN** un usuario autenticado visita `/dashboard`
 - **THEN** se muestra su email y el botón de cerrar sesión
 
-### Requirement: Secciones de negocio como placeholder
+### Requirement: Sección configuración como placeholder
 
-Las rutas `/documentos`, `/movimientos`, `/exportaciones` y `/configuracion`
-SHALL existir dentro del shell y mostrar un placeholder con título y
-descripción; su funcionalidad de negocio (carga y seguimiento de documentos,
-consulta de movimientos, descarga de CSV y preferencias) se construirá en
-cambios futuros de OpenSpec.
+La ruta `/configuracion` SHALL existir dentro del shell y mostrar un
+placeholder con título y descripción; su funcionalidad de negocio (preferencias)
+se construirá en cambios futuros de OpenSpec.
 
-#### Scenario: Sección documentos
+#### Scenario: Sección configuración
 
-- **WHEN** un usuario autenticado visita `/documentos`
-- **THEN** se muestra el placeholder "Documentos" con su descripción
+- **WHEN** un usuario autenticado visita `/configuracion`
+- **THEN** se muestra el placeholder "Configuración" con su descripción
