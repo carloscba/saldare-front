@@ -21,6 +21,11 @@ context: |
   Las reglas de codificación para agentes (arquitectura, dependencias entre
   capas, convenciones, secretos) viven en AGENTS.md; no duplicarlas aquí.
 
+  La infraestructura de Supabase (esquema, RLS, Storage) pertenece a
+  `saldare-supabase`, la fuente de verdad: este repo solo la consume. Los
+  cambios de esquema se planifican e implementan allí y aquí únicamente se
+  implementa la conexión del cliente (ver AGENTS.md).
+
   Cuando un cambio trate sobre Next.js, lee la guía relevante en
   `node_modules/next/dist/docs/` (esta versión del framework tiene cambios
   respecto a los datos de entrenamiento; ver AGENTS.md); para Supabase,
