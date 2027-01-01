@@ -9,12 +9,15 @@ import Typography from '@mui/material/Typography';
 import { createClient } from '@/lib/supabase/server';
 import { getCompany, listDocuments } from '@/lib/supabase/queries';
 import { DocumentStatusChip } from '@/components/documents/document-status-chip';
+import { DocumentUploadForm } from '@/components/documents/document-upload-form';
 import { formatDateTime } from '@/lib/format/date-time';
 
 /**
  * Documentos de una company (capability `06-company-documents`): nombre,
  * estado de procesamiento y fecha de creación, del más reciente al más
- * antiguo (el orden lo aplica `listDocuments`).
+ * antiguo (el orden lo aplica `listDocuments`). Incluye el control de
+ * subida de extractos (capability `08-document-upload`), visible solo
+ * cuando la company pertenece al usuario.
  *
  * El RLS devuelve cero filas para companies inexistentes o ajenas a las
  * organizaciones del usuario: ambos casos muestran el mismo estado "no
@@ -55,6 +58,9 @@ export default async function CompanyDocumentsPage({
       <Typography color="text.secondary" sx={{ mb: 2 }}>
         Documentos de la company, del más reciente al más antiguo.
       </Typography>
+      <Box sx={{ mb: 3 }}>
+        <DocumentUploadForm companyId={companyId} />
+      </Box>
       {documents.length === 0 ? (
         <Typography color="text.secondary">
           Esta company todavía no tiene documentos.

@@ -4,13 +4,13 @@ process.env.TZ = 'UTC';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 
-const { createClientMock, getCompanyMock, listDocumentsMock } = vi.hoisted(
-  () => ({
+const { createClientMock, getCompanyMock, listDocumentsMock, refreshMock } =
+  vi.hoisted(() => ({
     createClientMock: vi.fn(),
     getCompanyMock: vi.fn(),
     listDocumentsMock: vi.fn(),
-  }),
-);
+    refreshMock: vi.fn(),
+  }));
 
 vi.mock('@/lib/supabase/server', () => ({
   createClient: createClientMock,
@@ -18,6 +18,9 @@ vi.mock('@/lib/supabase/server', () => ({
 vi.mock('@/lib/supabase/queries', () => ({
   getCompany: getCompanyMock,
   listDocuments: listDocumentsMock,
+}));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: refreshMock }),
 }));
 
 import CompanyDocumentsPage from './page';
@@ -93,5 +96,24 @@ describe('CompanyDocumentsPage', () => {
     expect(html).toContain('Company no disponible');
     expect(html).not.toContain('extracto-enero.pdf');
     expect(listDocumentsMock).not.toHaveBeenCalled();
+  });
+
+  it('muestra el control de subida para una company del usuario', async () => {
+    getCompanyMock.mockResolvedValue(COMPANY);
+    listDocumentsMock.mockResolvedValue(DOCUMENTS);
+
+    const html = await renderPage();
+
+    expect(html).toContain('Subir extracto');
+    expect(html).toContain('Archivo PDF');
+  });
+
+  it('no muestra el control de subida en el estado no disponible', async () => {
+    getCompanyMock.mockResolvedValue(null);
+    listDocumentsMock.mockResolvedValue(DOCUMENTS);
+
+    const html = await renderPage('99999999-9999-9999-9999-999999999999');
+
+    expect(html).not.toContain('Subir extracto');
   });
 });
