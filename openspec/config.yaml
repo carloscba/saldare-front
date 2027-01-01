@@ -1,0 +1,56 @@
+schema: spec-driven
+
+context: |
+  Language: es
+  All artifacts must be written in es.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Project: saldare-front — aplicación web Next.js (App Router) de la plataforma
+  Saldare para la gestión de extractos bancarios, con Supabase (autenticación,
+  base de datos y Storage) e interfaz MUI con theme Material Design 3 propio.
+  Arquitectura hexagonal adaptada a Next.js: `src/app/` y `src/components/` son
+  interfaces; `src/lib/` es aplicación y dominio; `src/lib/supabase/` es
+  infraestructura (detalle en AGENTS.md).
+
+  El comportamiento actual del sistema vive en openspec/specs/ (capabilities:
+  01-authentication, 02-route-protection, 03-app-shell, 04-ui-theme,
+  05-supabase-access). Las secciones de negocio (documentos, movimientos,
+  exportaciones, configuración) son placeholders actuales; sus capacidades se
+  agregarán con cambios numerados futuros.
+
+  Las reglas de codificación para agentes (arquitectura, dependencias entre
+  capas, convenciones, secretos) viven en AGENTS.md; no duplicarlas aquí.
+
+  Cuando un cambio trate sobre Next.js, lee la guía relevante en
+  `node_modules/next/dist/docs/` (esta versión del framework tiene cambios
+  respecto a los datos de entrenamiento; ver AGENTS.md); para Supabase,
+  consulta https://supabase.com/docs.
+  Las capacidades nuevas se nombran con un directorio `NN-<nombre-kebab>` donde NN es un correlativo de dos dígitos que preserva el orden de creación:
+  usar como base el número más alto presente en `openspec list --specs` más uno.
+  Al referenciar una capacidad existente (por ejemplo en el delta de specs de un cambio), usar su ruta numerada completa tal como figura en `openspec list --specs`, sin renombrarla.
+  Los directorios de change en `openspec/changes/` se nombran igual, `NN-<nombre-kebab>`, aplicando la regla tanto a changes de capabilities nuevas como a changes que solo modifican o eliminan capacidades existentes:
+  usar como base el número más alto presente en `openspec list` (changes activos y archivados en `openspec/changes/archive/`) más uno.
+
+  Toda spec nueva se tiene que crear en una nueva rama que parta desde develop. Siempre hace un pull de la rama develop antes de crear la nueva rama.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing

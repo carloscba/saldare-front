@@ -134,3 +134,27 @@ npm run typecheck
 npm test
 npm run build
 ```
+
+## Flujo de trabajo con OpenSpec
+
+El comportamiento del sistema está versionado en `openspec/specs/` (una spec
+por capability). Antes de implementar un cambio de comportamiento:
+
+1. **Propón** el cambio con el skill `openspec-propose` (crea
+   `openspec/changes/<nombre>/` con proposal, specs delta, design y tasks en
+   español).
+2. **Implementa** las tasks con `openspec-apply-change`, manteniendo los tests
+   existentes en verde.
+3. **Archiva** con `openspec-archive-change` cuando el cambio esté verificado;
+   el archivado sincroniza las specs principales.
+
+Reglas:
+
+- Los cambios de comportamiento (nueva sección o página, Server Action, Route
+  Handler, formato de datos, persistencia en Storage) requieren un change de
+  OpenSpec; los refactorings internos sin cambio observable no.
+- No dupliques en este archivo lo que ya describe una spec: aquí van las reglas
+  de *cómo trabajar* (arquitectura, nombres, secretos), en `openspec/specs/` el
+  *qué* hace el sistema.
+- Usa `openspec validate --all` tras editar specs y `openspec list` para ver el
+  estado.
