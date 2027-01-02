@@ -54,10 +54,17 @@ inserción se acepta en v1 (riesgo bajo, documentado en el spec).
 
 ### 3. `document_id` generado en el cliente
 
-`crypto.randomUUID()` en el navegador antes de subir: la ruta canónica
-necesita el id y el mismo id va en la fila. Alternativa descartada: insertar
-la fila primero para que la BD genere el id (rompería el orden upload →
-insert y el contrato con el trigger).
+Se genera un UUID v4 en el cliente antes de subir: la ruta canónica necesita
+el id (el `id` de la fila lo genera la BD; el id del cliente solo se usa en
+la ruta del objeto). Se usa `crypto.randomUUID()` cuando está disponible,
+pero solo existe en contextos seguros (HTTPS o `localhost`), así que en
+contextos no seguros —como el dev por IP de red local
+(`http://192.168.1.x:3000`)— un fallback arma el UUID v4 con
+`crypto.getRandomValues` (disponible en todos los contextos). La generación
+vive en un módulo puro (`src/lib/documents/document-id.ts`) para testear
+ambos caminos. Alternativa descartada: insertar la fila primero para que la
+BD genere el id (rompería el orden upload → insert y el contrato con el
+trigger).
 
 ### 4. Lista de bancos y límite de tamaño en `src/lib/documents/`
 

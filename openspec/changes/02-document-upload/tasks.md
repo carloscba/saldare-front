@@ -8,6 +8,7 @@
 
 - [x] 2.1 Crear el módulo de bancos soportados (`src/lib/documents/banks.ts`) con la lista `Macro`, `Galicia`, `Santander`, `Frances` y su tipo; verificar con test unitario que expone exactamente esos cuatro valores
 - [x] 2.2 Crear el helper de validación de la subida (archivo PDF por tipo `application/pdf` o extensión `.pdf`, tamaño máximo 5 MiB, banco requerido) con mensajes de error descriptivos; verificar con tests unitarios que cubren PDF válido, no-PDF, tamaño excedido y banco ausente
+- [x] 2.3 Crear el módulo de generación del id del documento en el cliente (`src/lib/documents/document-id.ts`) que use `crypto.randomUUID()` cuando esté disponible y, si no, un fallback que arme un UUID v4 con `crypto.getRandomValues` (contextos no seguros, p. ej. dev por IP de red local); usarlo en el componente de subida en lugar de llamar a `crypto.randomUUID()` directo; verificar con tests unitarios que cubran ambos caminos
 
 ## 3. Componente de subida y punto de entrada
 

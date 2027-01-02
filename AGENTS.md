@@ -163,7 +163,7 @@ Reglas:
   Handler, formato de datos, persistencia en Storage) requieren un change de
   OpenSpec; los refactorings internos sin cambio observable no.
 - No dupliques en este archivo lo que ya describe una spec: aquí van las reglas
-  de *cómo trabajar* (arquitectura, nombres, secretos), en `openspec/specs/` el
-  *qué* hace el sistema.
+  de _cómo trabajar_ (arquitectura, nombres, secretos), en `openspec/specs/` el
+  _qué_ hace el sistema.
 - Usa `openspec validate --all` tras editar specs y `openspec list` para ver el
   estado.

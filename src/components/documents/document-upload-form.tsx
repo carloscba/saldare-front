@@ -16,6 +16,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { SUPPORTED_BANKS } from '@/lib/documents/banks';
 import type { Bank } from '@/lib/documents/banks';
+import { generateDocumentId } from '@/lib/documents/document-id';
 import { validateUpload } from '@/lib/documents/upload';
 import { createClient } from '@/lib/supabase/client';
 import { insertDocument } from '@/lib/supabase/queries';
@@ -31,7 +32,9 @@ import {
  * banco y confirmación.
  *
  * Flujo (decisión 2 del design: upload → insert): el `document_id` se genera
- * en el cliente con `crypto.randomUUID()`, la ruta canónica
+ * en el cliente con `generateDocumentId()` (`crypto.randomUUID()` en contextos
+ * seguros; fallback con `crypto.getRandomValues` en contextos no seguros, como
+ * el dev por IP de red local), la ruta canónica
  * `<company_id>/<document_id>/<archivo>` se arma con `buildDocumentPath`, el
  * PDF se sube al bucket `documents` con el cliente del navegador y, solo si
  * la subida tiene éxito, se inserta la fila `documents` (RLS autoriza por
@@ -69,7 +72,7 @@ export function DocumentUploadForm({ companyId }: { companyId: string }) {
 
     setUploading(true);
     try {
-      const documentId = crypto.randomUUID();
+      const documentId = generateDocumentId();
       const path = buildDocumentPath({
         companyId,
         documentId,
