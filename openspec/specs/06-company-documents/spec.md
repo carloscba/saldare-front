@@ -6,7 +6,9 @@ Navegación y lectura de las companies a las que pertenece el usuario
 autenticado y de los documentos de extractos bancarios de cada una: lista de
 companies (la organización es invisible), documentos por company con su estado
 de procesamiento y detalle del procesamiento (paso, páginas, fecha de
-creación), en las rutas de solo lectura `/empresas...` del shell.
+creación), en las rutas `/empresas...` del shell. La ruta de company además
+de la navegación y la lectura incluye el control de subida de extractos
+(capability `08-document-upload`).
 
 ## Requirements
 

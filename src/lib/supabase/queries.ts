@@ -2,12 +2,13 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from './database.types';
 
 /**
- * Consultas de lectura a las tablas de negocio (`companies` y `documents`).
+ * Consultas a las tablas de negocio (`companies` y `documents`).
  *
  * Capa de infraestructura: recibe el cliente de Supabase por parámetro
  * (inversión de dependencias, nunca lo instancia). El filtrado multi-tenant
  * lo resuelve el RLS de cada tabla vía la sesión del usuario: las consultas
- * solo devuelven filas de las organizaciones a las que el usuario pertenece.
+ * solo devuelven filas de las organizaciones a las que el usuario pertenece,
+ * y las inserciones solo las autoriza el RLS por pertenencia a la empresa.
  *
  * Los selectores de `documents` excluyen `markdown` (contenido parseado, no
  * se muestra en la UI ni es necesario para listados ni detalle).
@@ -113,4 +114,37 @@ export async function getDocument(
     throw new Error(`Error al consultar el documento: ${error.message}`);
   }
   return data;
+}
+
+/**
+ * Inserta la fila de un documento cuyo PDF ya fue subido al bucket
+ * `documents` (change `02-document-upload`). Solo envía `name`, `path`,
+ * `bank` y `company_id`: `status` queda en su default `PENDING` y `step` en
+ * `NULL` (defaults de la BD); el trigger de Supabase dispara el
+ * procesamiento con ese INSERT. El RLS autoriza la inserción solo por
+ * pertenencia del usuario a la organización de la company.
+ */
+export async function insertDocument(
+  client: SupabaseClientDB,
+  {
+    name,
+    path,
+    bank,
+    companyId,
+  }: {
+    name: string;
+    path: string;
+    bank: string;
+    companyId: string;
+  },
+): Promise<void> {
+  const { error } = await client.from('documents').insert({
+    name,
+    path,
+    bank,
+    company_id: companyId,
+  });
+  if (error) {
+    throw new Error(`Error al insertar el documento: ${error.message}`);
+  }
 }
